@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <!--
+    If you are serving your web app in a path other than the root, change the
+    href value below to reflect the base path you are serving from.
+
+    The path provided below has to start and end with a slash "/" in order for
+    it to work correctly.
+
+    For more details:
+    * https://developer.mozilla.org/en-US/docs/Web/HTML/Element/base
+
+    This is a placeholder for base href that will be replaced by the value of
+    the `--base-href` argument provided to `flutter build`.
+  -->
+  <base href="$FLUTTER_BASE_HREF">
+
+  <meta charset="UTF-8">
+  <meta content="IE=Edge" http-equiv="X-UA-Compatible">
+  <meta name="description" content="A new Flutter project.">
+  <meta name="google-signin-client_id" content="YOUR_GOOGLE_WEB_CLIENT_ID.apps.googleusercontent.com">
+
+  <!-- iOS meta tags & icons -->
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black">
+  <meta name="apple-mobile-web-app-title" content="jadwal_ku">
+  <link rel="apple-touch-icon" href="icons/Icon-192.png">
+
+  <!-- Favicon -->
+  <link rel="icon" type="image/png" href="favicon.png"/>
+
+  <title>JadwalKu</title>
+  <link rel="manifest" href="manifest.json">
+</head>
+<body>
+  <script>
+    // JadwalKu Web Audio & Browser Notification Engine (Chrome-compatible)
+    (function () {
+      let audioCtx = null;
+      let alarmInterval = null;
+      let alarmStopTimeout = null;
+      let activeNodes = [];
+
+      function getContext() {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (!AudioContextClass) return null;
+        if (!audioCtx) {
+          audioCtx = new AudioContextClass();
+        }
+        if (audioCtx.state === 'suspended') {
+          audioCtx.resume().catch(function () {});
+        }
+        return audioCtx;
+      }
+
+      // Unlock Chrome autoplay policy on first user interaction anywhere in the app
+      function unlockAudio() {
+        const ctx = getContext();
+        if (ctx && ctx.state === 'suspended') {
+          ctx.resume().catch(function () {});
+        }
+      }
+
+      ['click', 'pointerdown', 'keydown', 'touchstart'].forEach(function (evt) {
+        window.addEventListener(evt, unlockAudio, { passive: true });
+      });
+
+      function playTone(ctx, freq, startTime, duration, type, volume) {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = type || 'sine';
+        osc.frequency.setValueAtTime(freq, startTime);
+
+        gain.gain.setValueAtTime(0.0001, startTime);
+        gain.gain.exponentialRampToValueAtTime(volume || 0.25, startTime + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.0001, startTime + duration);
+
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(startTime);
+        osc.stop(startTime + duration + 0.02);
+        activeNodes.push(osc);
+      }
+
+      function playPattern(ringtoneName) {
+        const ctx = getContext();
+        if (!ctx) return false;
+        const now = ctx.currentTime + 0.02;
+        const name = (ringtoneName || 'Chime Soft').toLowerCase();
+
+        if (name.includes('bubble')) {
+          // Bubble Pop: ceria & memantul
+          const notes = [392.0, 523.25, 659.25, 783.99];
+          notes.forEach(function (freq, i) {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            const t = now + i * 0.14;
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(freq * 0.85, t);
+            osc.frequency.exponentialRampToValueAtTime(freq * 1.15, t + 0.11);
+            gain.gain.setValueAtTime(0.0001, t);
+            gain.gain.exponentialRampToValueAtTime(0.28, t + 0.02);
+            gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.13);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(t);
+            osc.stop(t + 0.15);
+            activeNodes.push(osc);
+          });
+        } else if (name.includes('bell')) {
+          // Bell Crisp: lonceng jernih
+          [0, 0.35].forEach(function (offset) {
+            playTone(ctx, 1046.5, now + offset, 0.45, 'triangle', 0.30);
+            playTone(ctx, 1567.98, now + offset, 0.35, 'sine', 0.16);
+            playTone(ctx, 2093.0, now + offset, 0.25, 'sine', 0.10);
+          });
+        } else if (name.includes('pulse')) {
+          // Pulse Alert: nada alarm tegas
+          [0, 0.22, 0.44, 0.72, 0.94].forEach(function (offset, idx) {
+            const freq = idx % 2 === 0 ? 880.0 : 1174.66;
+            playTone(ctx, freq, now + offset, 0.16, 'square', 0.16);
+          });
+        } else {
+          // Chime Soft (default): harmoni lembut
+          playTone(ctx, 523.25, now, 0.38, 'sine', 0.24);
+          playTone(ctx, 659.25, now + 0.16, 0.40, 'sine', 0.24);
+          playTone(ctx, 783.99, now + 0.32, 0.45, 'sine', 0.26);
+          playTone(ctx, 1046.5, now + 0.50, 0.55, 'triangle', 0.22);
+        }
+        return true;
+      }
+
+      function stopAlarm() {
+        if (alarmInterval) {
+          clearInterval(alarmInterval);
+          alarmInterval = null;
+        }
+        if (alarmStopTimeout) {
+          clearTimeout(alarmStopTimeout);
+          alarmStopTimeout = null;
+        }
+        activeNodes.forEach(function (node) {
+          try { node.stop(); } catch (_) {}
+        });
+        activeNodes = [];
+      }
+
+      function startAlarm(ringtoneName) {
+        stopAlarm();
+        unlockAudio();
+        playPattern(ringtoneName);
+        alarmInterval = setInterval(function () {
+          playPattern(ringtoneName);
+        }, 2100);
+        // Otomatis berhenti setelah 20 detik jika tidak dimatikan manual
+        alarmStopTimeout = setTimeout(function () {
+          stopAlarm();
+        }, 20000);
+      }
+
+      function preview(ringtoneName) {
+        stopAlarm();
+        unlockAudio();
+        playPattern(ringtoneName);
+      }
+
+      function requestNotificationPermission() {
+        if ('Notification' in window && Notification.permission === 'default') {
+          Notification.requestPermission().catch(function () {});
+        }
+      }
+
+      function showBrowserNotification(title, body) {
+        if ('Notification' in window && Notification.permission === 'granted') {
+          try {
+            new Notification(title, {
+              body: body,
+              icon: 'icons/Icon-192.png',
+              requireInteraction: true,
+            });
+          } catch (_) {}
+        }
+      }
+
+      window.JadwalKuAudio = {
+        unlock: unlockAudio,
+        preview: preview,
+        startAlarm: startAlarm,
+        stopAlarm: stopAlarm,
+        requestNotificationPermission: requestNotificationPermission,
+        showBrowserNotification: showBrowserNotification,
+      };
+    })();
+  </script>
+  <script src="flutter_bootstrap.js" async></script>
+</body>
+</html>
