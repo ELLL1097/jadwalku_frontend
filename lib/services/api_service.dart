@@ -6,7 +6,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 class ApiService {
   // - Flutter Web / Emulator Android Studio: 'http://127.0.0.1:8000/api'
   // - HP Asli (WiFi sama dengan Laptop): 'http://IP_LAPTOP:8000/api'
-  ststatic const String baseUrl = 'https://api-jadwalku.inusia.tech/api';
+  static const String baseUrl = 'https://api-jadwalku.inusia.tech/api';
   static const String _sessionKey = 'jadwalku_user_session';
 
   static Map<String, dynamic>? _memorySession;
