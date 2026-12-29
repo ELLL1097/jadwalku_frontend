@@ -336,7 +336,8 @@ class _PusatBantuanScreenState extends State<PusatBantuanScreen> {
     if (deskripsi.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text('Silakan tulis penjelasan masalah kamu terlebih dahulu.'),
+          content:
+              Text('Silakan tulis penjelasan masalah kamu terlebih dahulu.'),
         ),
       );
       return;
@@ -369,7 +370,7 @@ class _PusatBantuanScreenState extends State<PusatBantuanScreen> {
 
     if (!mounted) return;
 
-    if (result != null) {
+    if (result != null && result['success'] == true) {
       final data = result['data'] as Map<String, dynamic>?;
       final ticketCode = data?['ticket_code']?.toString() ?? 'JK-TERKIRIM';
       final devEmail = data?['developer_email']?.toString() ?? _developerEmail;
@@ -386,13 +387,15 @@ class _PusatBantuanScreenState extends State<PusatBantuanScreen> {
         _stage = _HelpStage.ended;
       });
     } else {
+      final errorMessage = result?['message']?.toString();
       setState(() {
         _isTyping = false;
         _messages.add(
           _HelpMessage(
             isBot: true,
-            text:
-                'Maaf, gagal menghubungi server backend Laravel untuk mengirim laporan. Pastikan server Laravel sedang berjalan (`php artisan serve`), lalu coba kirim ulang penjelasanmu ya.',
+            text: errorMessage?.isNotEmpty == true
+                ? errorMessage!
+                : 'Maaf, gagal menghubungi server backend Laravel untuk mengirim laporan. Pastikan server aktif, lalu coba kirim ulang penjelasanmu ya.',
           ),
         );
         _stage = _HelpStage.describeProblem;
@@ -877,7 +880,8 @@ class _PusatBantuanScreenState extends State<PusatBantuanScreen> {
                 Expanded(
                   child: ElevatedButton.icon(
                     onPressed: () => _onAnswerResolved(false),
-                    icon: const Icon(Icons.cancel_outlined, color: Colors.white),
+                    icon:
+                        const Icon(Icons.cancel_outlined, color: Colors.white),
                     label: const Text(
                       'Tidak',
                       style: TextStyle(

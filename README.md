@@ -8,28 +8,21 @@ dan asisten AI JadwalKu.
 1. Pastikan backend Laravel di `C:\laragon\www\jadwalku-backend` berjalan dan
    alamat `ApiService.baseUrl` di `lib/services/api_service.dart` sesuai dengan
    perangkat yang digunakan.
-2. Buat OAuth client ID tipe **Web application** di Google Cloud Console.
-   Tambahkan origin aplikasi web (misalnya `http://localhost:5000`) ke
-   **Authorized JavaScript origins**.
-3. Isi meta tag `google-signin-client_id` di `web/index.html` dengan client ID
-   web tersebut. Set nilai yang sama di backend `.env`:
-   `GOOGLE_WEB_CLIENT_ID=...`.
-4. Jalankan Flutter dengan client ID yang sama:
+2. Jalankan Flutter untuk web (Chrome):
 
    ```powershell
-   flutter run -d chrome --dart-define=GOOGLE_WEB_CLIENT_ID=...apps.googleusercontent.com
+   flutter run -d chrome
    ```
 
-   Untuk Android, daftarkan OAuth client bertipe Android dengan application ID
-   dan SHA-1 signing certificate aplikasi, lalu tetap berikan client ID web
-   melalui `--dart-define=GOOGLE_WEB_CLIENT_ID=...`. Untuk iOS, berikan juga
-   client ID iOS melalui `--dart-define=GOOGLE_IOS_CLIENT_ID=...` dan
-   konfigurasikan URL scheme callback sesuai client ID tersebut.
+   Untuk build production web:
 
-Google Sign-In membuat akun JadwalKu secara otomatis untuk email Google
-terverifikasi yang belum terdaftar. Profil awalnya memakai Mahasiswa / Semester 1
-dan bisa diubah dari menu Profil. Akun dengan email yang sudah ada akan masuk ke
-akun tersebut.
+   ```powershell
+   flutter build web --dart-define=API_BASE_URL=https://api-jadwalku.inusia.tech/api
+   ```
+
+> Catatan: Fitur Login & Daftar dengan Google (Google OAuth / Google Sign-In)
+> dinonaktifkan sementara. Autentikasi saat ini menggunakan Email & Password
+> (termasuk Lupa Password OTP dan sesi persisten Laravel Sanctum).
 
 ## Pemeriksaan
 

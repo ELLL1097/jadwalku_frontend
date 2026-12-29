@@ -23,14 +23,70 @@ class _MingguanScreenState extends State<MingguanScreen> {
   int selectedDayIndex = 0;
   final int _currentIndex = 1; // Tab aktif di Mingguan
 
-  final List<String> hariList = [
+  static const List<String> hariList = [
     'Senin',
     'Selasa',
     'Rabu',
     'Kamis',
     'Jumat',
     'Sabtu',
+    'Minggu',
   ];
+
+  @override
+  void initState() {
+    super.initState();
+    // Otomatis pilih hari ini (1 = Senin .. 7 = Minggu)
+    final todayIndex = (DateTime.now().weekday - 1).clamp(0, hariList.length - 1);
+    selectedDayIndex = todayIndex;
+  }
+
+  Widget _buildDayChip(int index, ColorScheme colorScheme, {bool expanded = false}) {
+    final bool isSelected = selectedDayIndex == index;
+    final chip = GestureDetector(
+      onTap: () {
+        setState(() {
+          selectedDayIndex = index;
+        });
+      },
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 180),
+        margin: EdgeInsets.only(right: expanded ? 6 : 8),
+        padding: EdgeInsets.symmetric(
+          horizontal: expanded ? 6 : 16,
+          vertical: 10,
+        ),
+        alignment: Alignment.center,
+        decoration: BoxDecoration(
+          color: isSelected
+              ? colorScheme.primary
+              : colorScheme.surfaceContainerHighest,
+          borderRadius: BorderRadius.circular(25),
+          boxShadow: isSelected
+              ? [
+                  BoxShadow(
+                    color: colorScheme.primary.withValues(alpha: 0.3),
+                    blurRadius: 8,
+                    offset: const Offset(0, 3),
+                  )
+                ]
+              : null,
+        ),
+        child: Text(
+          hariList[index],
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: TextStyle(
+            fontSize: 13,
+            color: isSelected ? Colors.white : colorScheme.onSurfaceVariant,
+            fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
+          ),
+        ),
+      ),
+    );
+
+    return expanded ? Expanded(child: chip) : chip;
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -53,58 +109,39 @@ class _MingguanScreenState extends State<MingguanScreen> {
       ),
       body: Column(
         children: [
-          // Selector Hari (Horizontal Scroll)
+          // Selector Hari Full 7 Hari (Senin - Minggu), responsif di layar kecil & web
           Container(
             color: colorScheme.surface,
             padding: const EdgeInsets.symmetric(vertical: 12),
-            child: SingleChildScrollView(
-              scrollDirection: Axis.horizontal,
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              child: Row(
-                children: List.generate(hariList.length, (index) {
-                  bool isSelected = selectedDayIndex == index;
-                  return GestureDetector(
-                    onTap: () {
-                      setState(() {
-                        selectedDayIndex = index;
-                      });
-                    },
-                    child: Container(
-                      margin: const EdgeInsets.only(right: 10),
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 20,
-                        vertical: 10,
-                      ),
-                      decoration: BoxDecoration(
-                        color: isSelected
-                            ? colorScheme.primary
-                            : colorScheme.surfaceContainerHighest,
-                        borderRadius: BorderRadius.circular(25),
-                        boxShadow: isSelected
-                            ? [
-                                BoxShadow(
-                                  color: colorScheme.primary
-                                      .withValues(alpha: 0.3),
-                                  blurRadius: 8,
-                                  offset: const Offset(0, 3),
-                                )
-                              ]
-                            : null,
-                      ),
-                      child: Text(
-                        hariList[index],
-                        style: TextStyle(
-                          color: isSelected
-                              ? Colors.white
-                              : colorScheme.onSurfaceVariant,
-                          fontWeight:
-                              isSelected ? FontWeight.bold : FontWeight.w500,
+            child: LayoutBuilder(
+              builder: (context, constraints) {
+                final bool useFullWidthRow = constraints.maxWidth >= 620;
+                if (useFullWidthRow) {
+                  return Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 16),
+                    child: Row(
+                      children: List.generate(
+                        hariList.length,
+                        (index) => _buildDayChip(
+                          index,
+                          colorScheme,
+                          expanded: true,
                         ),
                       ),
                     ),
                   );
-                }),
-              ),
+                }
+                return SingleChildScrollView(
+                  scrollDirection: Axis.horizontal,
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  child: Row(
+                    children: List.generate(
+                      hariList.length,
+                      (index) => _buildDayChip(index, colorScheme),
+                    ),
+                  ),
+                );
+              },
             ),
           ),
           const SizedBox(height: 12),
@@ -130,9 +167,11 @@ class _MingguanScreenState extends State<MingguanScreen> {
                 List<dynamic> listJadwal = allJadwals.where((item) {
                   bool matchUser =
                       item['user_id'].toString() == widget.userId.toString();
-                  bool matchDay =
-                      (item['hari'] ?? '').toString().toLowerCase() ==
-                          hariAktif.toLowerCase();
+                  final rawHari =
+                      (item['hari'] ?? '').toString().trim().toLowerCase();
+                  final targetHari = hariAktif.toLowerCase();
+                  bool matchDay = rawHari == targetHari ||
+                      (targetHari == 'jumat' && rawHari == "jum'at");
                   return matchUser && matchDay;
                 }).toList();
 
@@ -237,34 +276,45 @@ class _MingguanScreenState extends State<MingguanScreen> {
                           ),
 
                           // Jam & Ruangan
-                          Column(
-                            crossAxisAlignment: CrossAxisAlignment.end,
-                            children: [
-                              Container(
-                                padding: const EdgeInsets.symmetric(
-                                    horizontal: 8, vertical: 4),
-                                decoration: BoxDecoration(
-                                  color: colorScheme.primaryContainer,
-                                  borderRadius: BorderRadius.circular(8),
-                                ),
-                                child: Text(
-                                  '$jamMulai - $jamSelesai',
-                                  style: TextStyle(
-                                    fontSize: 11,
-                                    fontWeight: FontWeight.bold,
-                                    color: colorScheme.onPrimaryContainer,
+                          const SizedBox(width: 8),
+                          Flexible(
+                            flex: 0,
+                            child: ConstrainedBox(
+                              constraints: const BoxConstraints(maxWidth: 130),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.end,
+                                children: [
+                                  Container(
+                                    padding: const EdgeInsets.symmetric(
+                                        horizontal: 8, vertical: 4),
+                                    decoration: BoxDecoration(
+                                      color: colorScheme.primaryContainer,
+                                      borderRadius: BorderRadius.circular(8),
+                                    ),
+                                    child: Text(
+                                      '$jamMulai - $jamSelesai',
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: TextStyle(
+                                        fontSize: 11,
+                                        fontWeight: FontWeight.bold,
+                                        color: colorScheme.onPrimaryContainer,
+                                      ),
+                                    ),
                                   ),
-                                ),
+                                  const SizedBox(height: 6),
+                                  Text(
+                                    ruangan,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: TextStyle(
+                                      fontSize: 12,
+                                      color: colorScheme.onSurfaceVariant,
+                                    ),
+                                  ),
+                                ],
                               ),
-                              const SizedBox(height: 6),
-                              Text(
-                                ruangan,
-                                style: TextStyle(
-                                  fontSize: 12,
-                                  color: colorScheme.onSurfaceVariant,
-                                ),
-                              ),
-                            ],
+                            ),
                           ),
                         ],
                       ),

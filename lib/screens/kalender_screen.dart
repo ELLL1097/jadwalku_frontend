@@ -89,6 +89,21 @@ class _KalenderScreenState extends State<KalenderScreen> {
     '2027-03-11': 'Hari Raya Idul Fitri 1448 H',
     '2027-03-12': 'Cuti Bersama Idul Fitri 1448 H',
     '2027-03-13': 'Cuti Bersama Idul Fitri 1448 H',
+    '2027-03-15': 'Cuti Bersama Idul Fitri 1448 H',
+    '2027-03-26': 'Wafat Isa Almasih',
+    '2027-03-28': 'Hari Paskah',
+    '2027-05-01': 'Hari Buruh Internasional',
+    '2027-05-06': 'Kenaikan Isa Almasih',
+    '2027-05-18': 'Cuti Bersama Idul Adha 1448 H',
+    '2027-05-19': 'Cuti Bersama Idul Adha 1448 H',
+    '2027-05-20': 'Hari Raya Idul Adha 1448 H',
+    '2027-05-21': 'Cuti Bersama Idul Adha 1448 H',
+    '2027-06-01': 'Hari Lahir Pancasila',
+    '2027-06-05': 'Tahun Baru Hijriah 1449 H',
+    '2027-08-15': 'Maulid Nabi Muhammad SAW',
+    '2027-08-17': 'Hari Kemerdekaan Republik Indonesia',
+    '2027-12-24': 'Cuti Bersama Natal',
+    '2027-12-25': 'Hari Raya Natal',
   };
 
   @override

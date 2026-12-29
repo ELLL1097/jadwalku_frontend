@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'screens/auth_gate_screen.dart';
 import 'screens/login_screen.dart';
 import 'screens/beranda_screen.dart';
 import 'screens/mingguan_screen.dart';
@@ -117,7 +118,8 @@ class JadwalKuApp extends StatelessWidget {
           themeMode: isDarkMode ? ThemeMode.dark : ThemeMode.light,
           initialRoute: '/',
           routes: {
-            '/': (context) => const LoginScreen(),
+            '/': (context) => const AuthGateScreen(),
+            '/login': (context) => const LoginScreen(),
             '/main': (context) => const MainNavigation(),
           },
         );

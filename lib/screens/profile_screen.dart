@@ -336,7 +336,7 @@ class _ProfilScreenState extends State<ProfilScreen> {
               if (!context.mounted) return;
               try {
                 ReminderService.instance.stop();
-                await ApiService.clearSessionCookie();
+                await ApiService.logoutUser();
               } catch (error) {
                 if (!context.mounted) return;
                 ScaffoldMessenger.of(context).showSnackBar(

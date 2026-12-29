@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 import '../services/api_service.dart';
 import '../services/reminder_service.dart';
 import '../services/reminder_sound.dart';
-import '../widgets/google_auth_button.dart';
 import 'beranda_screen.dart';
+import 'forgot_password_screen.dart';
 import 'register_screen.dart';
 
 class LoginScreen extends StatefulWidget {
@@ -20,6 +20,7 @@ class _LoginScreenState extends State<LoginScreen> {
   final TextEditingController _passwordController = TextEditingController();
 
   bool _isLoading = false;
+  bool _isPasswordVisible = false;
 
   @override
   void dispose() {
@@ -78,25 +79,6 @@ class _LoginScreenState extends State<LoginScreen> {
     }
   }
 
-  void _masukKeBerandaGoogle(Map<String, dynamic> user) {
-    final userId = int.tryParse(user['id'].toString());
-    if (userId == null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('ID pengguna tidak ditemukan.')),
-      );
-      return;
-    }
-    Navigator.pushReplacement(
-      context,
-      MaterialPageRoute(
-        builder: (context) => BerandaScreen(
-          namaUser: user['name']?.toString() ?? 'Teman',
-          userId: userId,
-        ),
-      ),
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
@@ -110,19 +92,13 @@ class _LoginScreenState extends State<LoginScreen> {
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 // Logo & Header
-                Container(
-                  padding: const EdgeInsets.all(16),
-                  decoration: BoxDecoration(
-                    color: colorScheme.primaryContainer,
-                    shape: BoxShape.circle,
-                  ),
-                  child: Icon(
-                    Icons.calendar_today_rounded,
-                    size: 48,
-                    color: colorScheme.primary,
-                  ),
+                Image.asset(
+                  'assets/images/logo_jadwalku.png',
+                  width: 116,
+                  height: 116,
+                  fit: BoxFit.contain,
                 ),
-                const SizedBox(height: 16),
+                const SizedBox(height: 12),
                 Text(
                   'JadwalKu',
                   style: TextStyle(
@@ -208,11 +184,24 @@ class _LoginScreenState extends State<LoginScreen> {
                         const SizedBox(height: 6),
                         TextFormField(
                           controller: _passwordController,
-                          obscureText: true,
+                          obscureText: !_isPasswordVisible,
                           decoration: InputDecoration(
                             hintText: 'Masukkan password',
                             prefixIcon:
                                 const Icon(Icons.lock_outline, size: 20),
+                            suffixIcon: IconButton(
+                              tooltip: _isPasswordVisible
+                                  ? 'Sembunyikan password'
+                                  : 'Tampilkan password',
+                              icon: Icon(
+                                _isPasswordVisible
+                                    ? Icons.visibility_off
+                                    : Icons.visibility,
+                              ),
+                              onPressed: () => setState(() {
+                                _isPasswordVisible = !_isPasswordVisible;
+                              }),
+                            ),
                             border: OutlineInputBorder(
                               borderRadius: BorderRadius.circular(12),
                             ),
@@ -224,7 +213,33 @@ class _LoginScreenState extends State<LoginScreen> {
                             return null;
                           },
                         ),
-                        const SizedBox(height: 24),
+                        Align(
+                          alignment: Alignment.centerRight,
+                          child: TextButton(
+                            onPressed: () async {
+                              final passwordReset = await Navigator.push<bool>(
+                                context,
+                                MaterialPageRoute(
+                                  builder: (context) => ForgotPasswordScreen(
+                                    initialEmail: _emailController.text.trim(),
+                                  ),
+                                ),
+                              );
+                              if (!context.mounted || passwordReset != true)
+                                return;
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                const SnackBar(
+                                  content: Text(
+                                    'Password berhasil direset. Silakan login.',
+                                  ),
+                                  backgroundColor: Colors.green,
+                                ),
+                              );
+                            },
+                            child: const Text('Lupa Password?'),
+                          ),
+                        ),
+                        const SizedBox(height: 12),
 
                         // Tombol Masuk
                         SizedBox(
@@ -252,34 +267,6 @@ class _LoginScreenState extends State<LoginScreen> {
                           ),
                         ),
                         const SizedBox(height: 16),
-
-                        Row(
-                          children: [
-                            Expanded(
-                              child: Divider(color: colorScheme.outlineVariant),
-                            ),
-                            Padding(
-                              padding:
-                                  const EdgeInsets.symmetric(horizontal: 12),
-                              child: Text(
-                                'atau',
-                                style: TextStyle(
-                                  color: colorScheme.onSurfaceVariant,
-                                ),
-                              ),
-                            ),
-                            Expanded(
-                              child: Divider(color: colorScheme.outlineVariant),
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: 14),
-                        GoogleAuthButton(
-                          label: 'Lanjutkan dengan Google',
-                          isSignUp: false,
-                          onAuthenticated: _masukKeBerandaGoogle,
-                        ),
-                        const SizedBox(height: 8),
 
                         // Indikator Registrasi
                         Center(

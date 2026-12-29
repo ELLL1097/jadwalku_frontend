@@ -1,7 +1,5 @@
 import 'package:flutter/material.dart';
 import '../services/api_service.dart';
-import '../widgets/google_auth_button.dart';
-import 'beranda_screen.dart';
 
 class RegisterScreen extends StatefulWidget {
   const RegisterScreen({super.key});
@@ -22,6 +20,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
 
   String _statusPendidikan = 'Mahasiswa';
   bool _isLoading = false;
+  bool _isPasswordVisible = false;
 
   final List<String> _statusList = ['Mahasiswa', 'Siswa'];
 
@@ -79,26 +78,6 @@ class _RegisterScreenState extends State<RegisterScreen> {
     }
   }
 
-  void _masukKeBerandaGoogle(Map<String, dynamic> user) {
-    final userId = int.tryParse(user['id'].toString());
-    if (userId == null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('ID pengguna tidak ditemukan.')),
-      );
-      return;
-    }
-    Navigator.pushAndRemoveUntil(
-      context,
-      MaterialPageRoute(
-        builder: (context) => BerandaScreen(
-          namaUser: user['name']?.toString() ?? 'Teman',
-          userId: userId,
-        ),
-      ),
-      (route) => false,
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
     final bool isSiswa = _statusPendidikan == 'Siswa';
@@ -146,34 +125,6 @@ class _RegisterScreenState extends State<RegisterScreen> {
                         fontWeight: FontWeight.bold,
                         color: colorScheme.onSurface,
                       ),
-                    ),
-                    const SizedBox(height: 16),
-
-                    GoogleAuthButton(
-                      label: 'Daftar dengan Google',
-                      isSignUp: true,
-                      onAuthenticated: _masukKeBerandaGoogle,
-                    ),
-                    const SizedBox(height: 14),
-                    Row(
-                      children: [
-                        Expanded(
-                          child: Divider(color: colorScheme.outlineVariant),
-                        ),
-                        Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 12),
-                          child: Text(
-                            'atau isi data secara manual',
-                            style: TextStyle(
-                              color: colorScheme.onSurfaceVariant,
-                              fontSize: 12,
-                            ),
-                          ),
-                        ),
-                        Expanded(
-                          child: Divider(color: colorScheme.outlineVariant),
-                        ),
-                      ],
                     ),
                     const SizedBox(height: 16),
 
@@ -243,10 +194,23 @@ class _RegisterScreenState extends State<RegisterScreen> {
                     const SizedBox(height: 6),
                     TextFormField(
                       controller: _passwordController,
-                      obscureText: true,
+                      obscureText: !_isPasswordVisible,
                       decoration: InputDecoration(
-                        hintText: 'Buat password (min. 4 karakter)',
+                        hintText: 'Buat password (min. 8 karakter)',
                         prefixIcon: const Icon(Icons.lock_outline, size: 20),
+                        suffixIcon: IconButton(
+                          tooltip: _isPasswordVisible
+                              ? 'Sembunyikan password'
+                              : 'Tampilkan password',
+                          icon: Icon(
+                            _isPasswordVisible
+                                ? Icons.visibility_off
+                                : Icons.visibility,
+                          ),
+                          onPressed: () => setState(() {
+                            _isPasswordVisible = !_isPasswordVisible;
+                          }),
+                        ),
                         border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(12),
                         ),

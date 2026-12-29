@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../services/api_service.dart';
+import '../utils/time_input_formatter.dart';
 
 class FormJadwalDialog extends StatefulWidget {
   final int userId;
@@ -43,10 +44,14 @@ class _FormJadwalDialogState extends State<FormJadwalDialog> {
       text: jadwal?['nama_mapel']?.toString() ?? '',
     );
     _jamMulaiController = TextEditingController(
-      text: jadwal?['jam_mulai']?.toString() ?? '',
+      text: TimeTextInputFormatter.normalizeInitial(
+        jadwal?['jam_mulai']?.toString(),
+      ),
     );
     _jamSelesaiController = TextEditingController(
-      text: jadwal?['jam_selesai']?.toString() ?? '',
+      text: TimeTextInputFormatter.normalizeInitial(
+        jadwal?['jam_selesai']?.toString(),
+      ),
     );
     _ruanganController = TextEditingController(
       text: jadwal?['ruangan']?.toString() ?? '',
@@ -131,6 +136,26 @@ class _FormJadwalDialogState extends State<FormJadwalDialog> {
     );
   }
 
+  Widget _buildTimeField(
+    TextEditingController controller,
+    String label, {
+    required String hintText,
+  }) {
+    return TextFormField(
+      controller: controller,
+      keyboardType: TextInputType.number,
+      inputFormatters: const [TimeTextInputFormatter()],
+      decoration: InputDecoration(
+        labelText: label,
+        hintText: hintText,
+        helperText: 'Ketik 4 angka saja (contoh: 1000 → 10:00)',
+        prefixIcon: const Icon(Icons.access_time_rounded, size: 20),
+        border: const OutlineInputBorder(),
+      ),
+      validator: (value) => TimeTextInputFormatter.validate(value, label),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final isEditing = widget.jadwalLama != null;
@@ -170,13 +195,13 @@ class _FormJadwalDialogState extends State<FormJadwalDialog> {
                     value == null ? 'Hari wajib dipilih' : null,
               ),
               const SizedBox(height: 12),
-              _buildTextField(
+              _buildTimeField(
                 _jamMulaiController,
                 'Jam Mulai',
                 hintText: 'Contoh: 08:00',
               ),
               const SizedBox(height: 12),
-              _buildTextField(
+              _buildTimeField(
                 _jamSelesaiController,
                 'Jam Selesai',
                 hintText: 'Contoh: 09:30',

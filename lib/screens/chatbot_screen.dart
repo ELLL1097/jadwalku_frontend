@@ -176,14 +176,32 @@ class _ChatbotScreenState extends State<ChatbotScreen> {
       );
     }
 
+    if (hasAny(['belajar', 'hafal', 'ujian', 'uts', 'uas', 'paham'])) {
+      return _ChatMessage(
+        isBot: true,
+        text:
+            'Tips belajar efektif biar cepat paham:\n\n1. **Active Recall** — tutup catatan lalu coba jelaskan ulang dengan kata-katamu sendiri.\n2. **Pomodoro** — fokus 25 menit, istirahat 5 menit.\n3. **Cicil materi** sedikit demi sedikit setiap hari dan pastikan tidur cukup!',
+        suggestions: const ['Tips manajemen waktu', 'Jadwal hari ini apa?'],
+      );
+    }
+
+    if (hasAny(['manajemen waktu', 'atur waktu', 'produktif', 'deadline', 'mager', 'malas', 'fokus'])) {
+      return _ChatMessage(
+        isBot: true,
+        text:
+            'Untuk mengatur waktu & melawan mager:\n\n1. Tentukan **3 prioritas utama** setiap hari.\n2. Mulai dengan aturan **5 menit aja** biar otak nggak berat duluan.\n3. Manfaatkan menu **Mingguan (Senin–Minggu)** di JadwalKu untuk memantau waktu kosongmu!',
+        suggestions: const ['Tips belajar efektif', 'Cara atur pengingat'],
+      );
+    }
+
     return _ChatMessage(
       isBot: true,
       text:
-          'Halo ${widget.namaUser}! Aku JadwalKu AI. Kamu bisa tanyakan cara tambah/ubah/hapus jadwal, cara atur pengingat & nada dering, tema gelap, kalender, atau cek jadwalmu (pastikan server backend Laravel aktif untuk cek jadwal langsung dari database).',
+          'Halo ${widget.namaUser}! Aku JadwalKu AI. Kamu bisa tanyakan cara pakai fitur JadwalKu, cek jadwalmu, atau minta tips belajar, manajemen waktu, dan produktivitas harian!',
       suggestions: const [
         'Gimana cara ngubah jadwal?',
-        'Cara tambah jadwal',
-        'Cara atur pengingat',
+        'Tips belajar efektif',
+        'Tips manajemen waktu',
       ],
     );
   }
@@ -437,7 +455,7 @@ class _ChatbotScreenState extends State<ChatbotScreen> {
             ),
             const SizedBox(height: 8),
             Text(
-              'Tanyakan cara pakai fitur JadwalKu atau cek jadwalmu hari ini.',
+              'Tanyakan fitur JadwalKu, cek jadwalmu, tips belajar, atau pertanyaan umum lainnya.',
               textAlign: TextAlign.center,
               style: TextStyle(fontSize: 13.5, color: textSecondary),
             ),
